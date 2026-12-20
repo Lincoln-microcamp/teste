@@ -42,7 +42,7 @@ function dot(ctx, x, y, r, bg, ink) {
   ctx.fill();
 }
 
-function design(ctx, H, half, seed, bg, ink) {
+function design(ctx, H, half, seed, bg, ink, spine) {
   const R = rng(seed);
   const rr = (a, b) => a + (b - a) * R();
   ctx.lineJoin = 'miter';
@@ -100,6 +100,11 @@ function design(ctx, H, half, seed, bg, ink) {
     ctx.stroke();
   }
 
+  // eixo central (coluna): faixa pesada espelhada
+  if (spine) {
+    band(ctx, [[half - 6, -60], [half - 6, H + 60]], 96, bg, ink, true);
+  }
+
   // pontos nos vértices
   nodes.forEach(([x, y]) => {
     if (R() < 0.4) dot(ctx, x, y, rr(26, 44), bg, ink);
@@ -116,7 +121,7 @@ function design(ctx, H, half, seed, bg, ink) {
 
 /** Desenha o ornamento espelhado (e com costura contínua) no canvas. */
 export function drawTexture(ctx, W, H, seed = 1, opts = {}) {
-  const { bg = '#f2f2f2', ink = '#000' } = opts;
+  const { bg = '#f2f2f2', ink = '#000', spine = false } = opts;
   const k = W / 2048;
   const LW = 2048;
   const LH = H / k;
@@ -130,7 +135,7 @@ export function drawTexture(ctx, W, H, seed = 1, opts = {}) {
     ctx.beginPath();
     ctx.rect(0, 0, half, LH);
     ctx.clip();
-    design(ctx, LH, half, seed, bg, ink);
+    design(ctx, LH, half, seed, bg, ink, spine);
     ctx.restore();
   };
   paint();

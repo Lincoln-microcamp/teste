@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório de corpo 3D — costas e braço</title>
+<meta name="claude:search" content="Protótipo interativo: costas e braço humanos em 3D procedural, com uma tatuagem neo tribal que aparece de cima para baixo. Dois botões trocam a peça e dois controles deslizantes mudam o quanto está tatuado e a rotação. Visual escuro com pele realista.">
+<style>
+html,body{margin:0;height:100%;background:radial-gradient(120% 90% at 50% 40%,#1b1d27,#08090c 65%);color:#eee;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.ui{position:fixed;left:0;right:0;bottom:0;display:flex;gap:22px;flex-wrap:wrap;justify-content:center;align-items:center;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+button{background:none;border:1px solid #888;color:#eee;padding:8px 16px;border-radius:99px;font-size:.85rem;cursor:pointer}
+button.on{background:#eee;color:#000}
+label{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;display:flex;gap:10px;align-items:center}
+input[type=range]{width:min(200px,30vw)}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="ui">
+  <button data-mode="back">Costas</button><button data-mode="arm">Braço</button>
+  <label>Tatuar <input id="rev" type="range" min="0" max="1" step="0.001" value="0.6"></label>
+  <label>Girar <input id="rot" type="range" min="0" max="1" step="0.001" value="0.5"></label>
+</div>
+<script src="lab.js"></script>
+</body>
+</html>
