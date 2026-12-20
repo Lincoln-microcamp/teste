@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SZT — Neo tribal · Ornamental freehand tattoo</title>
+<meta name="description" content="Conceito de site para Stefano ZT — neo tribal e ornamental freehand tattoo. Londrina | São Paulo.">
+<meta name="theme-color" content="#0a0b0f">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#hero" aria-label="SZT — início">
+    <!-- marca aproximada: trocar pelo logo original -->
+    <svg viewBox="0 0 100 100" width="34" height="34" aria-hidden="true">
+      <circle cx="50" cy="50" r="48" fill="#f2f2f2"/>
+      <g fill="none" stroke="#050506" stroke-width="7" stroke-linejoin="miter">
+        <path d="M38 6 C28 26 46 36 34 50 S44 78 36 94"/>
+        <path d="M62 6 C72 26 54 36 66 50 S56 78 64 94"/>
+      </g>
+      <rect x="47.5" y="6" width="5" height="88" fill="#050506"/>
+      <circle cx="26" cy="58" r="4.5" fill="#050506"/><circle cx="74" cy="58" r="4.5" fill="#050506"/>
+    </svg>
+    <span>SZT</span>
+  </a>
+  <nav>
+    <a href="#estilo">Estilo</a>
+    <a href="#arquivo">Arquivo</a>
+    <a href="#processo">Processo</a>
+    <a class="pill" href="https://tinyurl.com/contatoStefanoZT" target="_blank" rel="noopener">Orçamento</a>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO: o membro gira, se move e é "tatuado" conforme a rolagem -->
+  <section class="hero" id="hero">
+    <div class="hero__pin">
+      <div class="hero__ghost" aria-hidden="true">SZT</div>
+      <canvas id="gl" aria-hidden="true"></canvas>
+
+      <div class="stage stage--1">
+        <p class="kicker">Neo tribal · Ornamental · Freehand</p>
+        <h1>Suit your<br>soul in <em>black</em></h1>
+        <p class="lead">Londrina <b>|</b> São Paulo</p>
+      </div>
+      <div class="stage stage--2">
+        <p class="num">01</p>
+        <h2>Neo tribal</h2>
+        <p>Linhas angulares, simétricas, que nascem da anatomia e terminam onde o movimento termina.</p>
+      </div>
+      <div class="stage stage--3">
+        <p class="num">02</p>
+        <h2>Ornamental<br>freehand</h2>
+        <p>Desenhado à mão livre sobre o corpo — cada peça é única porque cada corpo é.</p>
+      </div>
+
+      <div class="hero__hint"><span>Role</span><i></i></div>
+      <div class="hero__count" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="manifesto light" id="estilo">
+    <p class="kicker dark">Estilo</p>
+    <p class="manifesto__text">O traço segue o corpo. Preto sólido, peso e vazio em equilíbrio, geometria que respira com a musculatura. Não é um desenho aplicado sobre a pele — é a pele sendo desenhada.</p>
+    <div class="pillars">
+      <article class="pillar"><span>01</span><h3>Freehand</h3><p>A composição é pensada no corpo, em movimento, não num papel.</p></article>
+      <article class="pillar"><span>02</span><h3>Simetria</h3><p>Espelhamento, eixo e ritmo: a lógica do ornamento tribal contemporâneo.</p></article>
+      <article class="pillar"><span>03</span><h3>Contraste</h3><p>Preto profundo contra a pele. Acentos de cor só quando o desenho pede.</p></article>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>Suit your soul in black ✕ Suit your soul in black ✕ Suit your soul in black ✕ Suit your soul in black ✕ </span>
+      <span>Suit your soul in black ✕ Suit your soul in black ✕ Suit your soul in black ✕ Suit your soul in black ✕ </span>
+    </div>
+  </div>
+
+  <!-- ORNAMENTO SE DESENHANDO -->
+  <section class="draw">
+    <div class="draw__pin">
+      <div class="draw__copy">
+        <p class="kicker">Anatomia do traço</p>
+        <div class="draw__notes">
+          <p class="draw__note draw__note--1"><b>Fluxo</b>A linha entra pelo pescoço e acompanha a clavícula.</p>
+          <p class="draw__note draw__note--2"><b>Eixo</b>Tudo se organiza a partir da coluna, simétrico dos dois lados.</p>
+          <p class="draw__note draw__note--3"><b>Peso</b>O preto fecha o desenho: o vazio também é parte da peça.</p>
+        </div>
+      </div>
+      <div class="draw__art"></div>
+    </div>
+  </section>
+
+  <!-- ARQUIVO (rolagem horizontal) -->
+  <section class="archive light" id="arquivo">
+    <header class="archive__head">
+      <p class="kicker dark">Arquivo</p>
+      <h2>Peças</h2>
+      <p class="hint">Desenhos de exemplo gerados no estilo — substituir pelas fotos reais.</p>
+    </header>
+    <div class="archive__track"></div>
+  </section>
+
+  <!-- PROCESSO -->
+  <section class="process" id="processo">
+    <div class="process__head">
+      <p class="kicker">Processo</p>
+      <h2>Do contato à cicatrização</h2>
+    </div>
+    <div class="process__list">
+      <div class="process__line"><i></i></div>
+      <article class="step"><span>01</span><div><h3>Conversa</h3><p>Você conta a ideia, a região do corpo e o tamanho. Orçamento pelo link.</p></div></article>
+      <article class="step"><span>02</span><div><h3>Desenho no corpo</h3><p>O traço é marcado à mão livre na pele, ajustado ao movimento até ficar certo.</p></div></article>
+      <article class="step"><span>03</span><div><h3>Sessão</h3><p>Preto sólido, linhas firmes. Pausas, água e conforto: o tempo que a peça pedir.</p></div></article>
+      <article class="step"><span>04</span><div><h3>Cicatrização</h3><p>Orientações de cuidado para o preto cicatrizar profundo e uniforme.</p></div></article>
+    </div>
+  </section>
+
+  <!-- CIDADES -->
+  <section class="cities light">
+    <h2 class="city city--a">Londrina</h2>
+    <h2 class="city city--b">São Paulo</h2>
+    <p>Atendimento nas duas cidades. Agenda aberta por períodos — consulte as datas.</p>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <p class="kicker">Orçamentos</p>
+    <a class="cta__link" href="https://tinyurl.com/contatoStefanoZT" target="_blank" rel="noopener">
+      <span>Vamos</span><span>desenhar</span><span>seu preto <i>→</i></span>
+    </a>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>@stefanozt</span>
+  <span>Londrina | São Paulo</span>
+  <span>Conceito de site · não oficial</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
