@@ -42,15 +42,15 @@ function dot(ctx, x, y, r, bg, ink) {
   ctx.fill();
 }
 
-function design(ctx, H, half, seed, bg, ink, spine) {
+function design(ctx, H, half, seed, bg, ink, spine, heavy) {
   const R = rng(seed);
   const rr = (a, b) => a + (b - a) * R();
   ctx.lineJoin = 'miter';
   ctx.miterLimit = 4;
   ctx.lineCap = 'butt';
 
-  const bands = 5 + Math.floor(R() * 2);
-  const widths = [44, 64, 96, 130];
+  const bands = heavy ? 4 + Math.floor(R() * 2) : 5 + Math.floor(R() * 2);
+  const widths = heavy ? [84, 120, 160, 200] : [44, 64, 96, 130];
   const nodes = [];
   for (let i = 0; i < bands; i++) {
     let x = 90 + (i * (half - 180)) / (bands - 1) + rr(-18, 18);
@@ -77,7 +77,7 @@ function design(ctx, H, half, seed, bg, ink, spine) {
   }
 
   // blocos chanfrados (os "pesos" de preto sólido)
-  const plates = 3 + Math.floor(R() * 3);
+  const plates = heavy ? 2 + Math.floor(R() * 2) : 3 + Math.floor(R() * 3);
   for (let i = 0; i < plates; i++) {
     const y = rr(0, H - 380);
     const h = rr(170, 380);
@@ -102,7 +102,7 @@ function design(ctx, H, half, seed, bg, ink, spine) {
 
   // eixo central (coluna): faixa pesada espelhada
   if (spine) {
-    band(ctx, [[half - 6, -60], [half - 6, H + 60]], 96, bg, ink, true);
+    band(ctx, [[half - 6, -60], [half - 6, H + 60]], heavy ? 130 : 96, bg, ink, true);
   }
 
   // pontos nos vértices
@@ -111,7 +111,7 @@ function design(ctx, H, half, seed, bg, ink, spine) {
   });
 
   // faixas de punho/tornozelo
-  [0.035, 0.965].forEach((f) => {
+  (heavy ? [] : [0.035, 0.965]).forEach((f) => {
     ctx.fillStyle = ink;
     ctx.fillRect(0, H * f - 34, half, 68);
     ctx.fillStyle = bg;
@@ -121,7 +121,7 @@ function design(ctx, H, half, seed, bg, ink, spine) {
 
 /** Desenha o ornamento espelhado (e com costura contínua) no canvas. */
 export function drawTexture(ctx, W, H, seed = 1, opts = {}) {
-  const { bg = '#f2f2f2', ink = '#000', spine = false } = opts;
+  const { bg = '#f2f2f2', ink = '#000', spine = false, heavy = false } = opts;
   const k = W / 2048;
   const LW = 2048;
   const LH = H / k;
@@ -135,7 +135,7 @@ export function drawTexture(ctx, W, H, seed = 1, opts = {}) {
     ctx.beginPath();
     ctx.rect(0, 0, half, LH);
     ctx.clip();
-    design(ctx, LH, half, seed, bg, ink, spine);
+    design(ctx, LH, half, seed, bg, ink, spine, heavy);
     ctx.restore();
   };
   paint();
