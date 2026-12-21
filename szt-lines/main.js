@@ -1,5 +1,7 @@
-/* SZT — site que se desenha com a rolagem.
-   Tudo é SVG vetorial: cada linha é um traço (stroke-dasharray) cujo comprimento depende da posição de rolagem. */
+/* Site que se desenha com a rolagem.
+   - #ink: camada fixa de linhas grossas (SVG) que invadem a página até ela ficar toda preta.
+   - Textos são brancos com mix-blend-mode: difference (pretos no branco, brancos sobre a tinta)
+     e começam em contorno, preenchendo de preto linha a linha. */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const $ = (s, r = document) => r.querySelector(s);
@@ -17,90 +19,146 @@
   };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- primitivas que se desenham ---------- */
+  /* ---------- primitivas que se desenham (f = 0..1) ---------- */
   class Ink {
-    constructor(parent, pts, w, outline) {
-      this.pts = pts;
+    constructor(parent, pts, w, outline, fg, bg) {
       const d = 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
       const base = { d, fill: 'none', 'stroke-linejoin': 'miter', 'stroke-miterlimit': 4, 'stroke-linecap': 'butt' };
-      this.els = [el('path', { ...base, stroke: 'var(--ink)', 'stroke-width': w }, parent)];
+      this.els = [el('path', { ...base, stroke: fg, 'stroke-width': w }, parent)];
       if (outline) {
-        this.els.push(el('path', { ...base, stroke: 'var(--paper)', 'stroke-width': w * 0.55 }, parent));
-        this.els.push(el('path', { ...base, stroke: 'var(--ink)', 'stroke-width': w * 0.2 }, parent));
+        this.els.push(el('path', { ...base, stroke: bg, 'stroke-width': w * 0.5 }, parent));
+        this.els.push(el('path', { ...base, stroke: fg, 'stroke-width': w * 0.16 }, parent));
       }
       this.total = this.els[0].getTotalLength();
-      this.set(0);
+      this.setF(0);
     }
-    // comprimento percorrido até a altura y (as linhas descem sempre)
-    lenAtY(y) {
-      const P = this.pts;
-      let L = 0;
-      for (let i = 0; i < P.length - 1; i++) {
-        const [xa, ya] = P[i], [xb, yb] = P[i + 1];
-        const sl = Math.hypot(xb - xa, yb - ya);
-        if (y >= yb) L += sl;
-        else {
-          if (y > ya) L += sl * ((y - ya) / (yb - ya || 1));
-          break;
-        }
-      }
-      return L;
-    }
-    setLen(L) {
-      const v = L <= 0 ? '0 99999' : `${Math.min(L, this.total)} ${this.total + 50}`;
+    setF(f) {
+      const v = f <= 0 ? '0 999999' : `${this.total * Math.min(f, 1)} ${this.total + 80}`;
       for (const e of this.els) e.style.strokeDasharray = v;
     }
-    set(yFront) { this.setLen(this.lenAtY(yFront)); }
-    get y0() { return this.pts[0][1]; }
-    get y1() { return this.pts[this.pts.length - 1][1]; }
   }
-
   class Plate {
-    constructor(parent, poly, y0) {
-      this.y0 = y0;
-      const pts = poly.map((p) => p.join(',')).join(' ');
-      this.fill = el('polygon', { points: pts, fill: 'var(--ink)' }, parent);
+    constructor(parent, poly, fg, bg) {
+      this.fill = el('polygon', { points: poly.map((p) => p.join(',')).join(' '), fill: fg }, parent);
       const cx = poly.reduce((a, p) => a + p[0], 0) / poly.length, cy = poly.reduce((a, p) => a + p[1], 0) / poly.length;
-      this.line = el('polygon', { points: poly.map(([x, y]) => `${cx + (x - cx) * 0.74},${cy + (y - cy) * 0.74}`).join(' '), fill: 'none', stroke: 'var(--paper)', 'stroke-width': 3 }, parent);
-      this.set(-1e9);
+      this.line = el('polygon', { points: poly.map(([x, y]) => `${cx + (x - cx) * 0.76},${cy + (y - cy) * 0.76}`).join(' '), fill: 'none', stroke: bg, 'stroke-width': 3 }, parent);
+      this.setF(0);
     }
-    set(yf) {
-      const o = clamp((yf - this.y0) / 60);
-      this.fill.style.opacity = o;
-      this.line.style.opacity = clamp((yf - this.y0 - 30) / 60);
-    }
+    setF(f) { this.fill.style.opacity = clamp(f * 1.6); this.line.style.opacity = clamp(f * 2 - 0.8); }
   }
-
   class Dot {
-    constructor(parent, x, y, r) {
-      this.y0 = y; this.r = r;
-      this.a = el('circle', { cx: x, cy: y, r: 0, fill: 'var(--ink)' }, parent);
-      this.b = el('circle', { cx: x, cy: y, r: 0, fill: 'var(--paper)' }, parent);
-      this.set(-1e9);
+    constructor(parent, x, y, r, fg, bg) {
+      this.r = r;
+      this.a = el('circle', { cx: x, cy: y, r: 0, fill: fg }, parent);
+      this.b = el('circle', { cx: x, cy: y, r: 0, fill: bg }, parent);
+      this.setF(0);
     }
-    set(yf) {
-      const k = clamp((yf - this.y0) / 50);
-      this.a.setAttribute('r', this.r * k);
-      this.b.setAttribute('r', this.r * 0.42 * k);
-    }
+    setF(f) { const k = clamp(f * 1.5); this.a.setAttribute('r', this.r * k); this.b.setAttribute('r', this.r * 0.42 * k); }
   }
-
   const chamfer = (x1, y1, x2, y2, c) => [[x1 + c, y1], [x2 - c, y1], [x2, y1 + c], [x2, y2 - c], [x2 - c, y2], [x1 + c, y2], [x1, y2 - c], [x1, y1 + c]];
 
-  // instancia uma "metade" (a outra é o espelho) a partir de uma especificação
-  function instantiate(spec, parent) {
-    const items = [];
-    spec.bands.forEach((b) => items.push(new Ink(parent, b.pts, b.w, b.outline)));
-    spec.plates.forEach((p) => items.push(new Plate(parent, p.poly, p.poly[0][1])));
-    spec.dots.forEach((d) => items.push(new Dot(parent, d[0], d[1], d[2])));
-    return items;
+  // cria os elementos de uma especificação; cada item tem início (s) e duração (d) na linha do tempo
+  function instantiate(spec, parent, fg, bg) {
+    const out = [];
+    spec.bands.forEach((b) => out.push({ o: new Ink(parent, b.pts, b.w, b.outline, fg, bg), s: b.s, d: b.d }));
+    spec.plates.forEach((p) => out.push({ o: new Plate(parent, p.poly, fg, bg), s: p.s, d: p.d }));
+    spec.dots.forEach((p) => out.push({ o: new Dot(parent, p[0], p[1], p[2], fg, bg), s: p[3], d: p[4] }));
+    return out;
   }
-  const setAll = (items, yf) => items.forEach((it) => it.set(yf));
+  const drive = (items, t) => items.forEach((it) => it.o.setF(clamp((t - it.s) / it.d)));
 
-  /* ---------- desenho de uma peça aleatória (cartões) ---------- */
+  /* ---------- camada de tinta (fixa, a página inteira) ---------- */
+  let inkItems = [], iris = null, IW = 0, IH = 0;
+  function walkBand(R, x, w, half, H, u) {
+    const rr = (a, b) => a + (b - a) * R();
+    let y = -3 * u;
+    const pts = [[x, y]];
+    const verts = [];
+    while (y < H + 3 * u) {
+      y += rr(18, 42) * u; pts.push([x, y]);
+      if (R() < 0.88) {
+        const dir = R() < 0.5 ? -1 : 1;
+        const nx = clamp(x + dir * rr(3.5, 10) * u, w * 0.6, half - w * 0.6);
+        const d = Math.abs(nx - x);
+        if (d > 2 * u) { x = nx; y += d; pts.push([x, y]); verts.push([x, y]); }
+      }
+    }
+    return { pts, verts };
+  }
+  function inkSpec(W, H) {
+    const R = rng(23), rr = (a, b) => a + (b - a) * R();
+    const u = (Math.min(W, H) / 100) * (W < 700 ? 0.95 : 1), half = W / 2;
+    const bands = [], plates = [], dots = [];
+    const nb = W < 700 ? 3 : 8;
+    for (let i = 0; i < nb; i++) {
+      const t = i / (nb - 1);
+      const w = (9.5 - 8 * Math.pow(t, 0.75)) * u * rr(0.88, 1.12);
+      const x = half * (0.02 + 0.66 * t) + w * 0.5;
+      const { pts, verts } = walkBand(R, x, w, half, H, u);
+      const s = 0.012 + t * 0.52 + rr(0, 0.04), d = 0.26 + rr(0, 0.12);
+      bands.push({ pts, w, outline: i < 2 && R() < 0.7, s, d });
+      verts.forEach((v) => { if (R() < 0.22) dots.push([v[0], v[1], rr(1.6, 2.8) * u, s + d * rr(0.3, 0.8), 0.08]); });
+    }
+    // diagonais grossas que atravessam
+    for (let k = 0; k < 2; k++) {
+      const y0 = H * rr(0.05, 0.4), L = Math.min(half * 0.8, H - y0);
+      bands.push({ pts: [[-u, y0], [L, y0 + L + u]], w: rr(2.2, 3.4) * u, outline: false, s: 0.55 + k * 0.14, d: 0.2 });
+    }
+    // eixo central (coluna): fio fino
+    bands.push({ pts: [[half - 0.9 * u, -2 * u], [half - 0.9 * u, H + 2 * u]], w: 0.3 * u, outline: false, s: 0.4, d: 0.45 });
+    // placas chanfradas
+    for (let k = 0; k < (W < 700 ? 3 : 5); k++) {
+      const x1 = half * rr(0.03, 0.34), y1 = H * rr(0.06, 0.74), c = rr(2.5, 5) * u;
+      plates.push({ poly: chamfer(x1, y1, x1 + rr(14, 26) * u, y1 + rr(16, 30) * u, c), s: 0.16 + k * 0.13 + rr(0, 0.05), d: 0.1 });
+    }
+    return { bands, plates, dots };
+  }
+  function buildInk() {
+    const W = (IW = innerWidth), H = (IH = innerHeight);
+    const svg = $('#ink');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = '';
+    const spec = inkSpec(W, H);
+    const gL = el('g', {}, svg), gR = el('g', { transform: `translate(${W} 0) scale(-1 1)` }, svg);
+    inkItems = instantiate(spec, gL, '#0a0a0a', '#fafaf8').concat(instantiate(spec, gR, '#0a0a0a', '#fafaf8'));
+    iris = el('polygon', { fill: '#0a0a0a', points: '' }, svg); // íris angular que fecha a página em preto
+  }
+  function setIris(t) {
+    const k = clamp((t - 0.9) / 0.085);
+    if (k <= 0) { iris.setAttribute('points', ''); return; }
+    const e = 1 - Math.pow(1 - k, 3), cx = IW / 2, cy = IH / 2, rx = IW * 0.62 * e, ry = IH * 0.62 * e, c = Math.min(rx, ry) * 0.5;
+    iris.setAttribute('points', chamfer(cx - rx, cy - ry, cx + rx, cy + ry, c).map((p) => p.join(',')).join(' '));
+  }
+
+  /* ---------- texto que se preenche ---------- */
+  let fills = [];
+  function buildFill() {
+    fills = [];
+    $$('[data-lines], [data-text]').forEach((node) => {
+      let lines;
+      if (node.dataset.lines) lines = node.dataset.lines.split('|');
+      else {
+        // quebra por medição: coloca palavras e agrupa pela linha em que caíram
+        node.innerHTML = node.dataset.text.split(' ').map((w) => `<span>${w}</span>`).join(' ');
+        const groups = [];
+        let top = null;
+        [...node.children].forEach((sp) => {
+          if (top === null || Math.abs(sp.offsetTop - top) > 4) { groups.push([]); top = sp.offsetTop; }
+          groups[groups.length - 1].push(sp.textContent);
+        });
+        lines = groups.map((g) => g.join(' '));
+      }
+      node.innerHTML = lines.map((l) => `<span class="ln"><span class="ln__t">${l}</span></span>`).join('');
+      node.setAttribute('aria-label', lines.join(' '));
+      fills.push({ node, lines: $$('.ln__t', node), hero: node.dataset.mode === 'hero' });
+    });
+  }
+
+  /* ---------- faixa de peças (arquivo) ---------- */
+  let plates = [];
   function plateSpec(seed, W, H) {
     const R = rng(seed), rr = (a, b) => a + (b - a) * R(), s = W / 260;
-    const bands = [{ pts: [[W, -10], [W, H + 10]], w: 24 * s, outline: true }], dots = [], plates = [];
+    const bands = [{ pts: [[W, -10], [W, H + 10]], w: 24 * s, outline: true, s: 0, d: 0.5 }], dots = [], plts = [];
     const n = 4;
     for (let i = 0; i < n; i++) {
       let x = 26 * s + (i * (W - 70 * s)) / (n - 1) + rr(-6, 6), y = -10;
@@ -109,207 +167,82 @@
         y += rr(50, 130) * s; pts.push([x, y]);
         if (R() < 0.85) {
           const dir = R() < 0.5 ? -1 : 1;
-          let nx = clamp(x + dir * rr(20, 56) * s, 14 * s, W - 40 * s);
-          const d = Math.abs(nx - x);
-          if (d > 8) { x = nx; y += d; pts.push([x, y]); if (R() < 0.4) dots.push([x, y, rr(9, 15) * s]); }
+          const nx = clamp(x + dir * rr(20, 56) * s, 14 * s, W - 40 * s), d = Math.abs(nx - x);
+          if (d > 8) { x = nx; y += d; pts.push([x, y]); if (R() < 0.4) dots.push([x, y, rr(9, 15) * s, 0.5 + R() * 0.3, 0.12]); }
         }
       }
-      bands.push({ pts, w: [10, 15, 22, 30][Math.floor(R() * 4)] * s, outline: R() < 0.4 });
+      bands.push({ pts, w: [10, 15, 22, 30][Math.floor(R() * 4)] * s, outline: R() < 0.4, s: 0.06 + i * 0.1, d: 0.5 });
     }
     for (let i = 0; i < 2 + Math.floor(R() * 2); i++) {
-      const y = rr(20, H - 160), x1 = rr(20, W * 0.45) , x2 = x1 + rr(60, W * 0.5);
-      plates.push({ poly: chamfer(x1, y, x2, y + rr(60, 130), rr(12, 24)) });
+      const y = rr(20, H - 160), x1 = rr(20, W * 0.45), x2 = x1 + rr(60, W * 0.5);
+      plts.push({ poly: chamfer(x1, y, x2, y + rr(60, 130), rr(12, 24)), s: 0.55 + i * 0.1, d: 0.2 });
     }
-    return { bands, plates, dots };
+    return { bands, plates: plts, dots };
   }
-
-  /* ---------- a figura: costas vistas por trás, preenchidas pelo desenho ---------- */
-  function figureSpec() {
-    const bands = [
-      { pts: [[520, -20], [520, 720]], w: 30, outline: true },                                              // coluna
-      { pts: [[498, 0], [498, 150]], w: 8 }, { pts: [[478, 0], [478, 118], [464, 132], [464, 150]], w: 6 },     // pescoço
-      { pts: [[504, 164], [442, 164], [396, 210], [334, 210], [298, 246]], w: 15, outline: true },              // trapézio → ombro
-      { pts: [[482, 204], [482, 266], [448, 300], [448, 364], [412, 400], [412, 470], [444, 502], [444, 584], [412, 614], [412, 700]], w: 26 },
-      { pts: [[456, 176], [456, 232], [430, 258], [430, 330], [392, 368], [392, 430]], w: 12 },
-      { pts: [[500, 420], [500, 540], [472, 568], [472, 700]], w: 14 },
-      { pts: [[372, 330], [372, 380], [352, 400], [352, 470], [372, 490], [372, 560]], w: 16 },
-    ];
-    // braço: 3 faixas paralelas descendo em degraus 45° / vertical
-    [[0, 19, true], [30, 12, false], [-30, 10, false]].forEach(([dx, w, o]) => {
-      const p = [[300 + dx, 228]];
-      let [x, y] = p[0];
-      for (let i = 0; i < 6; i++) { x -= 36; y += 36; p.push([x, y]); y += 36; p.push([x, y]); }
-      bands.push({ pts: p, w, outline: o });
-    });
-    const plates = [
-      { poly: chamfer(262, 196, 352, 262, 16) },     // ombro
-      { poly: chamfer(412, 236, 476, 312, 14) },     // escápula
-      { poly: chamfer(86, 476, 142, 556, 10) },      // antebraço
-      { poly: chamfer(416, 520, 476, 600, 12) },     // lombar
-      { poly: chamfer(284, 300, 330, 380, 10) },     // braço, parte alta
-      { poly: chamfer(180, 420, 222, 480, 8) },      // braço, meio
-    ];
-    const dots = [[334, 210, 11], [448, 300, 10], [264, 264, 9], [192, 372, 8], [412, 470, 9], [444, 584, 8]];
-    return { bands, plates, dots };
-  }
-
-  /* ---------- montagem ---------- */
-  const SIL = window.SIL;
-  let figItems = [], figLines = [], plateCards = [], gutterItems = [];
-  let M = {}; // posições medidas
-
-  function buildFigure() {
-    const svg = $('#fig');
-    svg.innerHTML = '';
-    svg.setAttribute('viewBox', `0 0 ${SIL.w} ${SIL.h}`);
-    const defs = el('defs', {}, svg);
-    const cp = el('clipPath', { id: 'bodyclip' }, defs);
-    el('path', { d: SIL.closed }, cp);
-    figLines = [SIL.left, SIL.right].map((d) => {
-      const p = el('path', { d, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, svg);
-      const L = p.getTotalLength();
-      p.style.strokeDasharray = `0 ${L + 20}`;
-      return { p, L };
-    });
-    const clip = el('g', { 'clip-path': 'url(#bodyclip)' }, svg);
-    const spec = figureSpec();
-    const gL = el('g', {}, clip), gR = el('g', { transform: `translate(${SIL.w} 0) scale(-1 1)` }, clip);
-    figItems = instantiate(spec, gL).concat(instantiate(spec, gR));
-  }
-
-  function buildPlates() {
-    const grid = $('#grid');
-    grid.innerHTML = '';
+  function buildStrip() {
+    const strip = $('#strip');
+    strip.innerHTML = '';
     const names = ['Pescoço', 'Costas', 'Braço', 'Perna', 'Mão', 'Ombro'];
-    plateCards = names.map((name, i) => {
+    plates = names.map((name, i) => {
       const fig = document.createElement('figure');
-      fig.className = 'card';
+      fig.className = 'plate';
       const W = 260, H = 330;
       const svg = el('svg', { viewBox: `0 0 ${W * 2} ${H}` });
       const spec = plateSpec(31 + i * 17, W, H);
       const clip = el('clipPath', { id: 'pc' + i }, el('defs', {}, svg));
       el('rect', { x: 0, y: 0, width: W * 2, height: H }, clip);
       const g = el('g', { 'clip-path': `url(#pc${i})` }, svg);
-      const items = instantiate(spec, el('g', {}, g)).concat(instantiate(spec, el('g', { transform: `translate(${W * 2} 0) scale(-1 1)` }, g)));
+      const items = instantiate(spec, el('g', {}, g), '#0a0a0a', '#fafaf8').concat(instantiate(spec, el('g', { transform: `translate(${W * 2} 0) scale(-1 1)` }, g), '#0a0a0a', '#fafaf8'));
       fig.appendChild(svg);
       const cap = document.createElement('figcaption');
       cap.innerHTML = `<span>Nº 0${i + 1}</span><span>${name}</span>`;
       fig.appendChild(cap);
-      grid.appendChild(fig);
-      return { fig, items, H };
+      strip.appendChild(fig);
+      return { fig, items };
     });
   }
 
-  function buildGutter() {
-    const svg = $('#gutter');
-    svg.innerHTML = '';
-    const H = document.documentElement.scrollHeight, W = document.documentElement.clientWidth;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.style.height = H + 'px';
-    const G = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || Math.min(92, Math.max(16, W * 0.055));
-    const g = Math.min(G, Math.max(14, W * 0.055));
-    const R = rng(7), rr = (a, b) => a + (b - a) * R();
-    const n = g > 50 ? 3 : 2;
-    const defs = [];
-    for (let i = 0; i < n; i++) {
-      const w = g * rr(0.1, 0.17), cx = g * (0.18 + (0.64 * (i + 0.5)) / n);
-      let x = cx, y = -20;
-      const pts = [[x, y]];
-      while (y < H + 20) {
-        y += rr(160, 420); pts.push([x, y]);
-        if (R() < 0.85) {
-          const dir = R() < 0.5 ? -1 : 1;
-          const nx = clamp(x + dir * rr(0.25, 0.6) * g, w + 2, g - w - 2);
-          const d = Math.abs(nx - x);
-          if (d > 5) { x = nx; y += d; pts.push([x, y]); }
-        }
-      }
-      defs.push({ pts, w, outline: i === 1 });
-    }
-    // coluna de pontos
-    gutterItems = [];
-    const gL = el('g', {}, svg), gR = el('g', { transform: `translate(${W} 0) scale(-1 1)` }, svg);
-    [gL, gR].forEach((p) => defs.forEach((b) => gutterItems.push(new Ink(p, b.pts, b.w, b.outline))));
-    // borda interna fina
-    [gL, gR].forEach((p) => gutterItems.push(new Ink(p, [[g + 6, -20], [g + 6, H + 20]], 1.5, false)));
-  }
-
+  /* ---------- medição e atualização ---------- */
+  let M = {};
   function measure() {
-    const y = scrollY;
-    const top = (e) => e.getBoundingClientRect().top + y;
-    M.vh = innerHeight;
-    M.hero = $('.hero'); M.heroH1 = $('.hero h1');
-    M.man = { top: top($('.manifesto')), h: $('.manifesto').offsetHeight };
-    M.mq = { top: top($('.marquee')), h: $('.marquee').offsetHeight };
-    M.fig = { top: top($('.fig')), h: $('.fig').offsetHeight };
-    M.cards = plateCards.map((c) => ({ top: top(c.fig), h: c.fig.offsetHeight }));
-    M.proc = { top: top($('.process__list')), h: $('.process__list').offsetHeight };
-    M.cities = { top: top($('.cities')), h: $('.cities').offsetHeight };
-    M.cta = { top: top($('.cta')), h: $('.cta').offsetHeight };
+    const y = scrollY, top = (e) => e.getBoundingClientRect().top + y;
+    M.vh = innerHeight; M.vw = innerWidth;
+    M.max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    M.fills = fills.map((f) => ({ top: top(f.node), h: f.node.offsetHeight }));
+    M.secs = $$('.sec').map((s) => ({ top: top(s), n: s.dataset.ch, name: s.dataset.name }));
   }
 
-  let words = [];
-  function prep() {
-    const t = $('.manifesto__text');
-    t.innerHTML = t.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ');
-    words = $$('.w', t);
-  }
-
-  /* ---------- atualização por frame ---------- */
-  let stepOn = -1;
+  let lastCh = '';
   function update(y) {
-    const vh = M.vh;
-    // hero: título se preenche de preto
-    M.heroH1.style.setProperty('--p', clamp(y / (vh * 0.85)) * 105 + '%');
-    // calha: só começa a se desenhar quando a pessoa rola
-    const front = y + vh * 0.95 * clamp(y / (vh * 0.45));
-    if (y < 1) setAll(gutterItems, 0); else setAll(gutterItems, front);
-    // manifesto
-    const mp = clamp((y + vh * 0.78 - M.man.top) / (M.man.h * 0.85));
-    const k = Math.floor(mp * words.length * 1.15);
-    words.forEach((w, i) => { w.style.opacity = i < k ? 1 : 0.14; });
-    // marquee
-    const mq = clamp((y + vh - M.mq.top) / (vh + M.mq.h));
-    $('.marquee__track').style.transform = `translateX(${-50 * mq}%)`;
-    // figura
-    const fp = clamp((y - M.fig.top) / (M.fig.h - vh));
-    const ho = clamp(fp / 0.07);
-    figLines.forEach((l) => (l.p.style.strokeDasharray = `${l.L * ho} ${l.L + 20}`));
-    const yf = clamp((fp - 0.06) / 0.84) * (SIL.h + 60) - 20;
-    setAll(figItems, yf);
-    const si = fp < 0.002 ? -1 : fp < 0.38 ? 0 : fp < 0.66 ? 1 : 2;
-    if (si !== stepOn) { stepOn = si; $$('.step').forEach((s, i) => s.classList.toggle('on', i === si)); }
-    // peças
-    plateCards.forEach((c, i) => {
-      const p = clamp((y + vh * 0.95 - M.cards[i].top) / (vh * 0.75 + M.cards[i].h * 0.4));
-      setAll(c.items, p * (c.H + 40) - 10);
+    const vh = M.vh, P = clamp(y / M.max);
+    drive(inkItems, P);
+    setIris(P);
+    fills.forEach((f, i) => {
+      const n = f.lines.length;
+      const p = f.hero ? clamp(y / (vh * 0.8)) : clamp((y + vh * 0.88 - M.fills[i].top) / (vh * 0.5 + M.fills[i].h * 0.6));
+      f.lines.forEach((ln, k) => ln.style.setProperty('--p', clamp(p * (n + 0.8) - k) * 100 + '%'));
     });
-    // processo
-    $('.process__line i').style.transform = `scaleY(${clamp((y + vh * 0.6 - M.proc.top) / M.proc.h)})`;
-    // cidades
-    const cp = clamp((y + vh - M.cities.top) / (vh * 0.9));
-    $('.city--a').style.transform = `translateX(${(1 - cp) * -35}%)`;
-    $('.city--b').style.transform = `translateX(${(1 - cp) * 35}%)`;
-    // a página termina preta
-    $('.cta').style.setProperty('--f', clamp((y + vh * 0.92 - M.cta.top) / (vh * 0.8)));
+    $('#inkp').textContent = String(Math.round(P * 100)).padStart(3, '0');
+    let sec = M.secs[0];
+    M.secs.forEach((s) => { if (s.top <= y + vh * 0.5) sec = s; });
+    if (sec.n !== lastCh) { lastCh = sec.n; $('#chn').textContent = sec.n; $('#cht').textContent = sec.name; }
+    plates.forEach((pl) => {
+      const r = pl.fig.getBoundingClientRect();
+      drive(pl.items, clamp((M.vw * 0.98 - r.left) / (M.vw * 0.5)));
+    });
   }
 
   /* ---------- início ---------- */
-  prep();
-  buildFigure();
-  buildPlates();
-  let target = scrollY, cur = target;
-  const layout = () => { buildGutter(); measure(); update(cur); };
-  const boot = () => { layout(); };
-  addEventListener('resize', () => { clearTimeout(boot.t); boot.t = setTimeout(boot, 150); });
+  let target = scrollY, cur = target, built = false;
+  const start = () => { buildInk(); buildFill(); buildStrip(); measure(); built = true; update(cur); };
   addEventListener('scroll', () => (target = scrollY), { passive: true });
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(boot);
-  addEventListener('load', boot);
-  boot();
+  addEventListener('resize', () => { clearTimeout(start.t); start.t = setTimeout(start, 160); });
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+  start();
   (function frame() {
     cur += (target - cur) * (reduced ? 1 : 0.14);
     if (Math.abs(target - cur) < 0.2) cur = target;
-    update(cur);
+    if (built) update(cur);
     requestAnimationFrame(frame);
   })();
 })();

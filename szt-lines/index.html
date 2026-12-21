@@ -9,99 +9,90 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<svg id="gutter" aria-hidden="true"></svg>
+<!-- camada de tinta: linhas grossas que invadem a página conforme a rolagem -->
+<svg id="ink" aria-hidden="true"></svg>
 
 <header class="top">
   <a class="brand" href="#inicio" aria-label="SZT — início">
     <!-- marca aproximada: trocar pelo logo original -->
-    <svg class="mark" viewBox="0 0 100 100" width="34" height="34" aria-hidden="true">
-      <circle cx="50" cy="50" r="47" fill="#fafaf8" stroke="#0a0a0a" stroke-width="3"/>
-      <g fill="none" stroke="#0a0a0a" stroke-width="7"><path d="M38 8 C28 26 46 36 34 50 S44 78 36 92"/><path d="M62 8 C72 26 54 36 66 50 S56 78 64 92"/></g>
-      <rect x="47.5" y="8" width="5" height="84" fill="#0a0a0a"/>
-      <circle cx="26" cy="58" r="4.5" fill="#0a0a0a"/><circle cx="74" cy="58" r="4.5" fill="#0a0a0a"/>
+    <svg viewBox="0 0 100 100" width="36" height="36" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="4"/>
+      <g fill="none" stroke="#fff" stroke-width="7"><path d="M38 10 C28 28 46 36 34 50 S44 76 36 90"/><path d="M62 10 C72 28 54 36 66 50 S56 76 64 90"/></g>
+      <rect x="47.5" y="10" width="5" height="80" fill="#fff"/>
+      <circle cx="26" cy="58" r="4.5" fill="#fff"/><circle cx="74" cy="58" r="4.5" fill="#fff"/>
     </svg>
     <span>SZT</span>
   </a>
   <nav>
-    <a href="#estilo">Estilo</a><a href="#figura">Traço</a><a href="#pecas">Peças</a><a href="#processo">Processo</a>
+    <a href="#estilo">Estilo</a><a href="#arquivo">Arquivo</a><a href="#processo">Processo</a>
     <a class="pill" href="https://tinyurl.com/contatoStefanoZT" target="_blank" rel="noopener">Orçamento</a>
   </nav>
 </header>
 
-<main>
-  <!-- 1. começa em branco -->
-  <section class="hero" id="inicio">
-    <svg class="hero__mark" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="47" fill="#fafaf8" stroke="#0a0a0a" stroke-width="2"/>
-      <g fill="none" stroke="#0a0a0a" stroke-width="7"><path d="M38 8 C28 26 46 36 34 50 S44 78 36 92"/><path d="M62 8 C72 26 54 36 66 50 S56 78 64 92"/></g>
-      <rect x="47.5" y="8" width="5" height="84" fill="#0a0a0a"/>
-      <circle cx="26" cy="58" r="4.5" fill="#0a0a0a"/><circle cx="74" cy="58" r="4.5" fill="#0a0a0a"/>
-    </svg>
-    <p class="kicker">Stefano Z. T. · Neo tribal / Ornamental tattoo</p>
-    <h1 class="fill">Suit your<br>soul in<br>black</h1>
-    <p class="hero__lead">Freehand tattoo. Linhas que nascem do corpo.<br>Londrina <b>|</b> São Paulo</p>
-    <div class="hint"><span>Role para desenhar</span><i></i></div>
-  </section>
+<div class="hud" aria-hidden="true">
+  <span class="hud__ch"><b id="chn">00</b> <i id="cht">Início</i></span>
+  <span class="hud__ink">Tinta <b id="inkp">000</b>%</span>
+</div>
 
-  <!-- 2. manifesto -->
-  <section class="manifesto" id="estilo">
-    <p class="kicker">Estilo</p>
-    <p class="manifesto__text">O traço segue o corpo. Preto sólido, peso e vazio em equilíbrio, geometria que respira com a musculatura. Não é um desenho aplicado sobre a pele — é a pele sendo desenhada.</p>
-  </section>
+<!-- 00 · início: tudo branco, só contorno -->
+<section class="sec hero" id="inicio" data-ch="00" data-name="Início">
+  <div class="hero__meta">
+    <p>Neo tribal<br>Ornamental freehand</p>
+    <p>Londrina | São Paulo</p>
+    <p>Orçamentos<br>no link</p>
+  </div>
+  <h1 class="fill" data-lines="SUIT YOUR|SOUL IN|BLACK" data-mode="hero"></h1>
+  <div class="hint"><span>Role</span><i></i></div>
+</section>
 
-  <div class="marquee" aria-hidden="true"><div class="marquee__track">
-    <span>Suit your soul in black ✕ Suit your soul in black ✕ Suit your soul in black ✕ Suit your soul in black ✕ </span>
-    <span>Suit your soul in black ✕ Suit your soul in black ✕ Suit your soul in black ✕ Suit your soul in black ✕ </span>
-  </div></div>
+<!-- 01 · estilo -->
+<section class="sec ch" id="estilo" data-ch="01" data-name="Estilo">
+  <header class="ch__head"><span class="num">01</span><span class="lbl">Estilo</span></header>
+  <p class="statement fill" data-text="O traço segue o corpo. Preto sólido, peso e vazio em equilíbrio, geometria que respira com a musculatura. Não é um desenho aplicado sobre a pele — é a pele sendo desenhada."></p>
+  <ul class="rows">
+    <li><span class="r-n">01</span><h3>Neo tribal</h3><p>Linhas angulares e simétricas, que nascem da anatomia e terminam onde o movimento termina.</p></li>
+    <li><span class="r-n">02</span><h3>Ornamental</h3><p>A coluna é o eixo. Tudo se espelha e respira junto com o corpo.</p></li>
+    <li><span class="r-n">03</span><h3>Freehand</h3><p>Desenhado à mão livre sobre o corpo — cada peça é única porque cada corpo é.</p></li>
+  </ul>
+</section>
 
-  <!-- 3. as linhas preenchem o corpo -->
-  <section class="fig" id="figura">
-    <div class="fig__pin">
-      <div class="fig__steps">
-        <article class="step" data-i="0"><span>01</span><h2>Neo tribal</h2><p>Linhas angulares, simétricas, que nascem da anatomia e terminam onde o movimento termina.</p></article>
-        <article class="step" data-i="1"><span>02</span><h2>Ornamental</h2><p>A coluna é o eixo. Tudo se espelha, tudo respira junto com o corpo.</p></article>
-        <article class="step" data-i="2"><span>03</span><h2>Freehand</h2><p>Desenhado à mão livre sobre o corpo — cada peça é única porque cada corpo é.</p></article>
-      </div>
-      <svg id="fig" role="img" aria-label="Contorno de costas sendo preenchido por linhas pretas"></svg>
-    </div>
-  </section>
+<!-- 02 · arquivo -->
+<section class="sec ch" id="arquivo" data-ch="02" data-name="Arquivo">
+  <header class="ch__head"><span class="num">02</span><span class="lbl">Arquivo</span></header>
+  <h2 class="big fill" data-lines="PEÇAS"></h2>
+  <p class="note">Desenhos de exemplo gerados no estilo — substituir pelas fotos reais. Arraste para o lado ↓</p>
+</section>
+<div class="stripwrap"><div class="strip" id="strip"></div></div>
 
-  <!-- 4. peças -->
-  <section class="pecas" id="pecas">
-    <header><p class="kicker">Arquivo</p><h2>Peças</h2><p class="note">Desenhos de exemplo gerados no estilo — substituir pelas fotos reais.</p></header>
-    <div class="grid" id="grid"></div>
-  </section>
+<!-- 03 · processo -->
+<section class="sec ch" id="processo" data-ch="03" data-name="Processo">
+  <header class="ch__head"><span class="num">03</span><span class="lbl">Processo</span></header>
+  <h2 class="big long fill" data-lines="DO CONTATO À|CICATRIZAÇÃO"></h2>
+  <ol class="steps">
+    <li><span class="r-n">01</span><h3 class="fill" data-lines="CONVERSA"></h3><p>Você conta a ideia, a região do corpo e o tamanho. Orçamento pelo link.</p></li>
+    <li><span class="r-n">02</span><h3 class="fill" data-lines="DESENHO NO CORPO"></h3><p>O traço é marcado à mão livre na pele, ajustado ao movimento até ficar certo.</p></li>
+    <li><span class="r-n">03</span><h3 class="fill" data-lines="SESSÃO"></h3><p>Preto sólido, linhas firmes. Pausas, água e conforto: o tempo que a peça pedir.</p></li>
+    <li><span class="r-n">04</span><h3 class="fill" data-lines="CICATRIZAÇÃO"></h3><p>Orientações de cuidado para o preto cicatrizar profundo e uniforme.</p></li>
+  </ol>
+</section>
 
-  <!-- 5. processo -->
-  <section class="process" id="processo">
-    <div class="process__head"><p class="kicker">Processo</p><h2>Do contato à cicatrização</h2></div>
-    <div class="process__list">
-      <div class="process__line"><i></i></div>
-      <article class="pstep"><span>01</span><div><h3>Conversa</h3><p>Você conta a ideia, a região do corpo e o tamanho. Orçamento pelo link.</p></div></article>
-      <article class="pstep"><span>02</span><div><h3>Desenho no corpo</h3><p>O traço é marcado à mão livre na pele, ajustado ao movimento até ficar certo.</p></div></article>
-      <article class="pstep"><span>03</span><div><h3>Sessão</h3><p>Preto sólido, linhas firmes. Pausas, água e conforto: o tempo que a peça pedir.</p></div></article>
-      <article class="pstep"><span>04</span><div><h3>Cicatrização</h3><p>Orientações de cuidado para o preto cicatrizar profundo e uniforme.</p></div></article>
-    </div>
-  </section>
+<!-- 04 · cidades -->
+<section class="sec ch cities" id="cidades" data-ch="04" data-name="Cidades">
+  <header class="ch__head"><span class="num">04</span><span class="lbl">Cidades</span></header>
+  <h2 class="city fill" data-lines="LONDRINA"></h2>
+  <h2 class="city fill" data-lines="SÃO PAULO"></h2>
+  <p class="note">Atendimento nas duas cidades. Agenda aberta por períodos — consulte as datas.</p>
+</section>
 
-  <section class="cities">
-    <h2 class="city city--a">Londrina</h2>
-    <h2 class="city city--b">São Paulo</h2>
-    <p>Atendimento nas duas cidades. Agenda aberta por períodos — consulte as datas.</p>
-  </section>
+<!-- 05 · orçamento: a página termina preta -->
+<section class="sec ch cta" id="orcamento" data-ch="05" data-name="Orçamento">
+  <header class="ch__head"><span class="num">05</span><span class="lbl">Orçamento</span></header>
+  <a class="cta__link" href="https://tinyurl.com/contatoStefanoZT" target="_blank" rel="noopener">
+    <span class="fill" data-lines="VAMOS"></span><span class="fill" data-lines="DESENHAR"></span><span class="fill" data-lines="SEU PRETO →"></span>
+  </a>
+  <footer class="foot"><span>@stefanozt</span><span>Londrina | São Paulo</span><span>Conceito de site · não oficial</span></footer>
+</section>
 
-  <!-- 6. a página termina preta -->
-  <section class="cta" id="orcamento">
-    <div class="cta__inner">
-      <p class="kicker">Orçamentos</p>
-      <a class="cta__link" href="https://tinyurl.com/contatoStefanoZT" target="_blank" rel="noopener"><span>Vamos</span><span>desenhar</span><span>seu preto <i>→</i></span></a>
-    </div>
-  </section>
-</main>
-
-<footer class="foot"><span>@stefanozt</span><span>Londrina | São Paulo</span><span>Conceito de site · não oficial</span></footer>
-
-<script src="silhouette.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
